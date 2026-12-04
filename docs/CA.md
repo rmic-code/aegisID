@@ -23,7 +23,76 @@ Dabei sind insbesondere folgende Anforderungen zu berücksichtigen:
 - Für den langfristigen Schutz werden in Kapitel 2.4 verschiedene Post-Quanten-Verfahren zur Schlüsseleinigung betrachtet.
 - NIST SP 800-53 SC-13 fordert den Einsatz geeigneter kryptographischer Schutzmechanismen entsprechend dem Schutzbedarf.
 
-### Betrachtete Verfahren
+### Betrachtete klassische Signaturverfahren
+
+#### RSA-3072
+
+**Vorteile**
+
+- Hohe Interoperabilität
+- Langjährig etabliert
+- Breite Unterstützung in PKI-Produkten und Betriebssystemen
+
+**Nachteile**
+
+- Große Schlüsselgrößen
+- Höherer Rechenaufwand als ECC-Verfahren
+- Nicht quantenresistent
+
+#### RSA-4096
+
+**Vorteile**
+
+- Höhere Sicherheitsreserve als RSA-3072
+- Weit verbreitet
+
+**Nachteile**
+
+- Sehr große Schlüssel
+- Hohe Rechenkosten
+- Größere Zertifikate und Signaturen
+- Nicht quantenresistent
+
+#### ECDSA P-256
+
+**Vorteile**
+
+- Gute Performance
+- Kleine Schlüsselgrößen
+- Weite Unterstützung
+
+**Nachteile**
+
+- Geringere Sicherheitsreserve als P-384
+- Nicht quantenresistent
+
+#### ECDSA P-384
+
+**Vorteile**
+
+- Hohes Sicherheitsniveau
+- Gute Interoperabilität
+- Native Unterstützung durch die Go-Standardbibliothek
+- Geeignet für Root-CAs mit hohem Schutzbedarf
+
+**Nachteile**
+
+- Nicht quantenresistent
+
+#### ECDSA P-521
+
+**Vorteile**
+
+- Höhere Sicherheitsreserve als P-384
+
+**Nachteile**
+
+- Geringere Verbreitung
+- Eingeschränktere Kompatibilität
+- Zusätzliche Komplexität
+- Nicht quantenresistent
+
+### Betrachtete neue Verfahren
 
 #### FrodoKEM
 
