@@ -47,7 +47,15 @@ In hochsensiblen und isolierten Infrastrukturen (Air-Gapped-Netzwerke, Defense, 
 
 * **ADR-001 -- Minimale Abhängigkeiten (Supply-Chain-Security)**: **Alle kryptografischen Kernfunktionen (X.509, ECDSA, Ed25519, Hashing) basieren ausschließlich auf der Go-Standardbibliothek ('crypto/*'), um externe Angriffsflächen zu minimieren.**
 * **ADR-002 -- Hybride ID-Generierung (RFC9562 & CSpring)**: **Verwendung von zeitlich sortierbaren **UUIDv7** für Audit-Logs und Entitäten (Index-Performance & Dezentralität) sowie **128/256-Bit CSPRING** ('crypto/rand') für X.509-Seriennummern und Webauth-Challenges (Unvorhersagbarkeit).**
-* **ADR-003 -- Zero-Backend Offline-Verifizierung** : ** Signature- und Zertifikatsprüfungen erfolgen rein clientseitig im Browser (viwa Web Crypto API / Go-WASM), sodass vertrauliche Dokumente den isolierten Arbeitsplatzrechner niemals verlassen.**
+* **ADR-003 -- Zero-Backend Offline-Verifizierung** : **Signature- und Zertifikatsprüfungen erfolgen rein clientseitig im Browser (viwa Web Crypto API / Go-WASM), sodass vertrauliche Dokumente den isolierten Arbeitsplatzrechner niemals verlassen.**
 * **ADR-004 -- Abgrenzung zum Produktivbetrieb**:**Diese Projekt dient zur tiefgehenden Analyse der zugrundeliegenden Protokolle. Für den produktiven Einsatz sind zertifizierte Enterprise-Lösungen (z. B. HSM-gestützte PKI, EJBCA, Keycloak) einzusetzen.**
 
 ---
+
+## 4. Implementierung-Status & Roadmap 
+
+- [] **Root-CA CLI (Go):**: Generierung selbstsignierter Root-Zertifikate und Schlüsselverwaltung
+- [] **Passkey-IdP und Document Signer:** Webauthn-Registrierung, Login und kryptografisches Signieren von Dokumenten.
+- [] **Intermediate-CA & CRL:** Erweiterung der GO-CA um zweistufige Hierarchie (`MaxPathLen`) und Sperrlisten-Export.
+- [] **Hash-Chain Audit-Logger:** Integration von `log/slog` + `UUIDv7` mit SHA-256-Verkettung.
+- [] **Offline-Verifier Web-App:** Drag & Drop-Oberfläche zur lokalen Prüfung von Dokumenten, Signaturen und CA-Ketten.
