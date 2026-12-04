@@ -7,6 +7,9 @@ BSI TR-02102-1 und SP 800-53 SC-13
 
 ### Status
 
+Entschieden
+
+### Entscheidung (zusammengefasst)
 Für Root- und Intermediate-CAs werden folgende Signaturverfahren unterstützt:
 - ECDSA P-384 (maximale Gültigkeit bis 31.12.2031)
 
@@ -92,7 +95,7 @@ Dabei sind insbesondere folgende Anforderungen zu berücksichtigen:
 - Nicht quantenresistent
 
 
-### Entscheidung
+### Entscheidung ausführlich.
 
 Für die erste Version der CA werden die Signaturalgorithmen weiterhin klassisch umgesetzt.
 
