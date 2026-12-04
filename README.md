@@ -30,7 +30,7 @@ In hochsensiblen und isolierten Infrastrukturen (Air-Gapped-Netzwerke, Defense, 
 **AegisID** verbindet vier Kernkomponenten zu einer geschlossenen kryptografischen Vertrauenskette:
 
 1. **`ca-cli` (Go PKI):**
-    Offline-fähige Public Key Infrastruktur mit strikter Trennung zwischen **Offline-Root-CA** und **Intermediate-CA**, inklusive Zertifikatssperrlisten (CRL).
+    Offline-fähige Public Key Infrastruktur mit strikter Trennung zwischen **Offline-Root-CA** und **Intermediate-CA**, inklusive Zertifikatssperrlisten (CRL). <br>
 2. **`passkey-idp` (Go + WebAuthN):**
     Passwortloser Identity Provider auf Basis von Passkeys zur Ausstellung von kurzlebiger X.509-Client-Zertifikate und kryptografischer Dokumentensignaturen.
 3. **`audit-logger` (SIEM-Ready Hash-Chain):**
@@ -125,6 +125,11 @@ flowchart TD
 * **ADR-004 -- Abgrenzung zum Produktivbetrieb**:**Dieses Projekt dient zur tiefgehenden Analyse der zugrundeliegenden Protokolle. Für den produktiven Einsatz sind zertifizierte Enterprise-Lösungen (z. B. HSM-gestützte PKI, EJBCA, Keycloak) einzusetzen.**
 
 ---
+
+## 4. Weitere Architekturentscheidungen
+|Komponente|Dokument|
+|:---|:---|
+|Root-CA|/docs/CA.md|
 
 ## 4. Implementierung-Status & Roadmap 
 
