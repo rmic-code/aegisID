@@ -55,7 +55,6 @@ Dabei sind insbesondere folgende Anforderungen zu berücksichtigen:
 - Eine Root CA stellt einen langfristigen Vertrauensanker dar.
 - Die Lebensdauer einer Root CA übersteigt häufig den Zeithorizont aktueller kryptographischer Empfehlungen.
 - Die BSI TR-02102-1 weist darauf hin, dass klassische asymmetrische Verfahren langfristig durch Quantencomputer bedroht werden können.
-- Für den langfristigen Schutz werden in Kapitel 2.4 verschiedene Post-Quanten-Verfahren zur Schlüsseleinigung betrachtet.
 - NIST SP 800-53 SC-13 fordert den Einsatz geeigneter kryptographischer Schutzmechanismen entsprechend dem Schutzbedarf.
 
 ### Betrachtete Signaturverfahren
@@ -140,7 +139,11 @@ Für die Signierung von Root- und Intermediate-CA-Zertifikaten wird zunächst EC
 
 Aktuelle X.509-PKI-Ökosysteme basieren überwiegend auf klassischen Signaturverfahren.
 
-Die in der BSI TR-02102-1 beschriebenen Post-Quanten-Verfahren adressieren primär die Schlüsseleinigung und sind noch nicht allgemein als Ersatz für bestehende PKI-Infrastrukturen etabliert.
+Die in der BSI TR-02102-1 beschriebenen Post-Quanten-Verfahren adressieren primär die Schlüsseleinigung und sind noch nicht allgemein als Ersatz für bestehende PKI-Infrastrukturen etabliert. 
+
+Da klassische asymmetrische Verfahren gemäß BSI TR-02102-1 langfristig durch Quantencomputer bedroht werden können, wird die maximale Gültigkeit von mit ECDSA P-384 ausgestellten Root- und Intermediate-CA-Zertifikaten auf den aktuellen Empfehlungshorizont begrenzt.
+
+Die Begrenzung bis zum 31.12.2031 ist eine Architekturentscheidung dieses Projekts und erzwingt eine erneute Bewertung der Kryptographie vor Ablauf der Vertrauenskette.
 
 ECDSA P-384 bietet ein hohes Sicherheitsniveau, ist weit verbreitet und interoperabel mit bestehenden Werkzeugen und Clients.
 
@@ -151,6 +154,5 @@ Durch die Trennung der kryptographischen Implementierung von der Geschäftslogik
 - Root-CA-Zertifikate werden mit ECDSA P-384 erstellt.
 - Intermediate-CA-Zertifikate werden mit ECDSA P-384 erstellt.
 - Kryptographische Algorithmen werden nicht fest in der Fachlogik verankert.
-- Eine spätere Unterstützung von ML-KEM, HQC, FrodoKEM oder Classic McEliece bleibt möglich.
 - Hybridverfahren werden in einer separaten Architekturentscheidung betrachtet.
 
