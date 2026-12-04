@@ -9,7 +9,6 @@ BSI TR-02102-1 und SP 800-53 SC-13
 
 Für Root- und Intermediate-CAs werden folgende Signaturverfahren unterstützt:
 - ECDSA P-384 (maximale Gültigkeit bis 31.12.2031)
-- ML-DSA
 
 ### Kontext
 
@@ -23,7 +22,7 @@ Dabei sind insbesondere folgende Anforderungen zu berücksichtigen:
 - Für den langfristigen Schutz werden in Kapitel 2.4 verschiedene Post-Quanten-Verfahren zur Schlüsseleinigung betrachtet.
 - NIST SP 800-53 SC-13 fordert den Einsatz geeigneter kryptographischer Schutzmechanismen entsprechend dem Schutzbedarf.
 
-### Betrachtete klassische Signaturverfahren
+### Betrachtete Signaturverfahren
 
 #### RSA-3072
 
@@ -92,73 +91,6 @@ Dabei sind insbesondere folgende Anforderungen zu berücksichtigen:
 - Zusätzliche Komplexität
 - Nicht quantenresistent
 
-### Betrachtete neue Verfahren
-
-#### FrodoKEM
-
-Gitterbasiertes Verfahren auf Basis des Learning-With-Errors-(LWE)-Problems.
-
-**Vorteile**
-
-- Konservativer Sicherheitsansatz
-- Keine strukturierten Gitter
-- Umfangreiche wissenschaftliche Analyse
-
-**Nachteile**
-
-- Große Schlüsselgrößen
-- Hoher Speicherbedarf
-- Geringere Performance als ML-KEM
-
----
-
-#### Classic McEliece
-
-Codebasiertes Verfahren auf Basis fehlerkorrigierender Codes.
-
-**Vorteile**
-
-- Sehr hohe kryptographische Reife
-- Langjährige wissenschaftliche Analyse
-- Konservative Sicherheitsannahmen
-
-**Nachteile**
-
-- Sehr große öffentliche Schlüssel
-- Erhöhter Speicherbedarf
-
----
-
-#### ML-KEM
-
-Vom NIST standardisiertes Verfahren zur Post-Quanten-Schlüsseleinigung.
-
-**Vorteile**
-
-- Aktueller Industriestandard
-- Gute Performance
-- Effiziente Schlüsselgrößen
-- Breite Unterstützung im PQC-Umfeld
-
-**Nachteile**
-
-- Kürzere Analysehistorie als Classic McEliece
-
----
-
-#### HQC
-
-Codebasiertes Verfahren als Alternative zu gitterbasierten Verfahren.
-
-**Vorteile**
-
-- Alternative Sicherheitsannahmen
-- Diversifizierung kryptographischer Risiken
-
-**Nachteile**
-
-- Geringere Verbreitung
-- Weniger praktische Implementierungserfahrung
 
 ### Entscheidung
 
