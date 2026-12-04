@@ -131,7 +131,7 @@ flowchart TD
 |:---|:---|
 |Root-CA|/docs/CA.md|
 
-## 4. Implementierung-Status & Roadmap 
+## 5. Implementierung-Status & Roadmap 
 
 - [] **Root-CA CLI (Go):**: Generierung selbstsignierter Root-Zertifikate und Schlüsselverwaltung
 - [] **Passkey-IdP und Document Signer:** Webauthn-Registrierung, Login und kryptografisches Signieren von Dokumenten.
