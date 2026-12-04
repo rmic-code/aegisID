@@ -2,9 +2,16 @@
 Learning and Research Project for Passkey Authentication, Air-Gapped PKI and Offline Trust Verification
 
 > 
-    Architektur- &Deep-Dive-Prototyp:
+    Research & Learning Prototyp: Nicht für den Prduktivbetrieb vorgesehen.
 
     Eine Ende-zu-Ende-Implementierung zur praktischen Durchdringung moderner Identity- und Kryptographie-Standards (Webauthn, Passkeys, X.509 PKI, manipuliersicheres Auditing und Air-Gapped-Verifizierung) - konzipiert nach Vorgaben von **BSI IT-Grundschutz** und **NIST SP 800-53**.
+
+    Anwendungsfälle:
+
+    * Behörden
+    * KRITIS
+    * Produktionsnetze ohne Internet
+    * Dokumentsignaturen in isolierten Umgebungen
 
 ---
 
@@ -39,8 +46,8 @@ In hochsensiblen und isolierten Infrastrukturen (Air-Gapped-Netzwerke, Defense, 
 ## 3. Zentrale Architektur-Entscheidungen
 
 * **ADR-001 -- Minimale Abhängigkeiten (Supply-Chain-Security)**: **Alle kryptografischen Kernfunktionen (X.509, ECDSA, Ed25519, Hashing) basieren ausschließlich auf der Go-Standardbibliothek ('crypto/*'), um externe Angriffsflächen zu minimieren.**
-* **ADR-002 -- Hybride ID-Generierung (RFC9562 & CSpring):** **Verwendung von zeitlich sortierbaren **UUIDv7** für Audit-Logs und Entitäten (Index-Performance & Dezentralität) sowie **128/256-Bit CSPRING** ('crypto/rand') für X.509-Seriennummern und Webauth-Challenges (Unvorhersagbarkeit).**
-* **ADR-003 -- Zero-Backend Offline-Verifizierung**:** Signature- und Zertifikatsprüfungen erfolgen rein clientseitig im Browser (viwa Web Crypto API / Go-WASM), sodass vertrauliche Dokumente den isolierten Arbeitsplatzrechner niemals verlassen.**
-* **ADR-004 -- Abgrenzung zum Produktivbetrieb**:**Diese Projekt dient zur tiefgehenden Analyse der zugrundeliegenden Protokolle. Für den produktiven Einsatz sind zertifizierte Enterprise-Lösungen (z. B. HSM-gestützte PKI, EJBCA, Keycloak) einzusetzen.
+* **ADR-002 -- Hybride ID-Generierung (RFC9562 & CSpring)**: **Verwendung von zeitlich sortierbaren **UUIDv7** für Audit-Logs und Entitäten (Index-Performance & Dezentralität) sowie **128/256-Bit CSPRING** ('crypto/rand') für X.509-Seriennummern und Webauth-Challenges (Unvorhersagbarkeit).**
+* **ADR-003 -- Zero-Backend Offline-Verifizierung** : ** Signature- und Zertifikatsprüfungen erfolgen rein clientseitig im Browser (viwa Web Crypto API / Go-WASM), sodass vertrauliche Dokumente den isolierten Arbeitsplatzrechner niemals verlassen.**
+* **ADR-004 -- Abgrenzung zum Produktivbetrieb**:**Diese Projekt dient zur tiefgehenden Analyse der zugrundeliegenden Protokolle. Für den produktiven Einsatz sind zertifizierte Enterprise-Lösungen (z. B. HSM-gestützte PKI, EJBCA, Keycloak) einzusetzen.**
 
 ---
