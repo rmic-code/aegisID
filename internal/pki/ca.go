@@ -28,7 +28,6 @@ func (r *RootCA) CreateECDSA_P384() error {
 	return err
 }
 
-// TODO: Gegen Architekturpatterns prüfen und Tests schreiben
 func (r *RootCA) CreateRootCACertificate() error {
 	serial, err := r.SerialGen.GenerateSerialNumber()
 	if err != nil {
