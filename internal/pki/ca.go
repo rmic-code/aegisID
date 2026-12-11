@@ -7,7 +7,6 @@ import (
 	"crypto/rand"
 	"crypto/x509"
 	"crypto/x509/pkix"
-	"math/big"
 	"time"
 )
 
@@ -15,10 +14,12 @@ type RootCA struct {
 	Name        string
 	PrivateKey  crypto.PrivateKey
 	Certificate *x509.Certificate
+	SerialGen   *SerialGenerator
 }
 
-func NewRootCA(name string) *RootCA {
-	return &RootCA{Name: name}
+func NewRootCA(name string, nodeNumber uint16) *RootCA {
+	serialGen := NewSerialNumberGenerator(nodeNumber)
+	return &RootCA{Name: name, SerialGen: serialGen}
 }
 
 func (r *RootCA) CreateECDSA_P384() error {
@@ -29,8 +30,12 @@ func (r *RootCA) CreateECDSA_P384() error {
 
 // TODO: Gegen Architekturpatterns prüfen und Tests schreiben
 func (r *RootCA) CreateRootCACertificate() error {
+	serial, err := r.SerialGen.GenerateSerialNumber()
+	if err != nil {
+		return err
+	}
 	template := &x509.Certificate{
-		SerialNumber: big.NewInt(1),
+		SerialNumber: serial,
 		Subject: pkix.Name{
 			CommonName:   r.Name,
 			Organization: []string{"AegisID"},
@@ -42,13 +47,15 @@ func (r *RootCA) CreateRootCACertificate() error {
 		KeyUsage:              x509.KeyUsageCertSign | x509.KeyUsageDigitalSignature | x509.KeyUsageCRLSign,
 		BasicConstraintsValid: true,
 		MaxPathLen:            1,
+		MaxPathLenZero:        false,
+	}
+
+	if r.PrivateKey == nil {
+		return ErrPrivateKeyNotInitialized
 	}
 	signer, ok := r.PrivateKey.(crypto.Signer)
 	if !ok {
 		return ErrInvalidPrivateKey
-	}
-	if r.PrivateKey == nil {
-		return ErrPrivateKeyNotInitialized
 	}
 
 	publickey := signer.Public()
