@@ -152,6 +152,6 @@ Die gewählte Struktur bleibt horizontal skalierbar und unterstützt zukünftige
 - Pro Node können bis zu 65.536 eindeutige Zertifikatsseriennummern pro Millisekunde erzeugt werden.
 - Die Zeitkomponente ist bis etwa zum Jahr 10889 ausreichend.
 
-../README.md
+---
 
 [← Zurück zum Inhaltsverzeichnis](../README.md)

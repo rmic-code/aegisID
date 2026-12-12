@@ -21,8 +21,13 @@ Learning and Research Project for Passkey Authentication, Air-Gapped PKI and Off
 5. [Schutzbedarf](CA-000-Schutzbedarf.md)
 6. [Architekturprinzipien](Architekturprinzipien.md)
 
+### UML Diagramme
+#### CA
+1. [CA Klassendiagramm](./uml/ca_klassendiagramm.md)
+
 ### Architekturentscheidungen
 - [CA-001 Auswahl der Signaturverfahren](./adr/CA-001-Auswahl-der-Signaturverfahren.md)
 - [CA-002 Strategie zur Generierung von X.509 Seriennummern](adr/CA-002-Strategie-zur-Generierung-von-X.509-Seriennummern.md)
+- [CA-003 Export und Import privater Schlüssel](adr/CA-003-Export-Import-Privater-Schlüssel.md)
 
-[← Zurück zum Inhaltsverzeichnis](README.md)
+
