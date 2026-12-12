@@ -1,6 +1,7 @@
 package windowscng
 
 import (
+	"crypto/elliptic"
 	"fmt"
 
 	"testing"
@@ -317,5 +318,68 @@ func TestWindowsCNG_TPM_PrivateKeyNotExportable(t *testing.T) {
 
 	if exportPossible {
 		t.Fatal("private key export request was unexpectedly accepted")
+	}
+}
+
+func TestWindowsCNG_TPM_ExportPublicKey(t *testing.T) {
+	provider, err := NewWindowsCNGKeyProvider(Config{
+		Provider: ProviderTPM,
+	})
+	if err != nil {
+		t.Skipf("TPM provider unavailable: %v", err)
+	}
+
+	t.Cleanup(func() {
+		if err := provider.Close(); err != nil {
+			t.Errorf("failed to close provider: %v", err)
+		}
+	})
+
+	label := fmt.Sprintf(
+		"AegisID-TPM-Test-%d",
+		time.Now().UnixNano(),
+	)
+
+	keyHandle, err := provider.CreatePersistedKey(label)
+	if err != nil {
+		t.Fatalf("TPM key generation failed: %v", err)
+	}
+
+	t.Cleanup(func() {
+		if err := provider.DeleteKey(label); err != nil {
+			t.Errorf("failed to delete TPM test key: %v", err)
+		}
+	})
+
+	t.Cleanup(func() {
+		if keyHandle != 0 {
+			status, _, _ := procFreeObject.Call(keyHandle)
+			if status != 0 {
+				t.Errorf(
+					"failed to free key handle: 0x%08X",
+					uint32(status),
+				)
+			}
+		}
+	})
+
+	publicKey, err := provider.ExportPublicKey(keyHandle)
+	if err != nil {
+		t.Fatalf("failed to export public key: %v", err)
+	}
+
+	if publicKey == nil {
+		t.Fatal("expected public key")
+	}
+
+	if publicKey.Curve != elliptic.P384() {
+		t.Fatalf(
+			"expected P-384 curve, got %s",
+			publicKey.Curve.Params().Name,
+		)
+	}
+
+	if !publicKey.Curve.IsOnCurve(publicKey.X, publicKey.Y) {
+		t.Fatal("public key is not on P-384 curve")
 	}
 }

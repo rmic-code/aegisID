@@ -1,8 +1,12 @@
 package windowscng
 
 import (
+	"crypto/ecdsa"
+	"crypto/elliptic"
+	"encoding/binary"
 	"errors"
 	"fmt"
+	"math/big"
 	"sync"
 	"syscall"
 	"unsafe"
@@ -361,4 +365,101 @@ func (p *WindowsCNGKeyProvider) CanExportPrivateKey(
 	// Nur die Größenabfrage war erfolgreich.
 	// Es wurden noch keine privaten Schlüsselbytes exportiert.
 	return true, nil
+}
+
+func (p *WindowsCNGKeyProvider) ExportPublicKey(
+	keyHandle uintptr,
+) (*ecdsa.PublicKey, error) {
+	if keyHandle == 0 {
+		return nil, errors.New("invalid key handle")
+	}
+	blobType, err := syscall.UTF16PtrFromString("ECCPUBLICBLOB")
+	if err != nil {
+		return nil, err
+	}
+
+	var requiredSize uint32
+
+	status, _, _ := procExportKey.Call(
+		keyHandle,
+		0,
+		uintptr(unsafe.Pointer(blobType)),
+		0,
+		0,
+		0,
+		uintptr(unsafe.Pointer(&requiredSize)),
+		0,
+	)
+
+	if status != 0 {
+		return nil, errors.New("failed to export public key")
+	}
+
+	if requiredSize != 104 {
+		return nil, errors.New("unexpected public key size")
+	}
+
+	blob := make([]byte, requiredSize)
+
+	status, _, _ = procExportKey.Call(
+		keyHandle,
+		0,
+		uintptr(unsafe.Pointer(blobType)),
+		0,
+		uintptr(unsafe.Pointer(&blob[0])),
+		uintptr(len(blob)),
+		uintptr(unsafe.Pointer(&requiredSize)),
+		0,
+	)
+	if status != 0 {
+		return nil, errors.New("NCryptExport key failed")
+	}
+	return parseECDSAP384PublicKey(blob)
+}
+
+func parseECDSAP384PublicKey(
+	blob []byte,
+) (*ecdsa.PublicKey, error) {
+
+	const (
+		headerSize = 8
+		keySize    = 48
+		blobSize   = headerSize + 2*keySize
+
+		// BCRYPT_ECDSA_PUBLIC_P384_MAGIC
+		magicP384 = 0x33534345
+	)
+
+	if len(blob) != blobSize {
+		return nil, fmt.Errorf(
+			"invalid public key blob size: %d",
+			len(blob),
+		)
+	}
+
+	magic := binary.LittleEndian.Uint32(blob[0:4])
+	size := binary.LittleEndian.Uint32(blob[4:8])
+
+	if magic != magicP384 {
+		return nil, errors.New("unexpected ECC public key magic")
+	}
+
+	if size != keySize {
+		return nil, errors.New("unexpected ECC key size")
+	}
+
+	x := new(big.Int).SetBytes(blob[8:56])
+	y := new(big.Int).SetBytes(blob[56:104])
+
+	curve := elliptic.P384()
+
+	if !curve.IsOnCurve(x, y) {
+		return nil, errors.New("public key is not on P-384 curve")
+	}
+
+	return &ecdsa.PublicKey{
+		Curve: curve,
+		X:     x,
+		Y:     y,
+	}, nil
 }
