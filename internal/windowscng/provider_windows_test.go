@@ -1,11 +1,14 @@
 package windowscng
 
 import (
+	"crypto/ecdsa"
 	"crypto/elliptic"
 	"fmt"
 
 	"testing"
 	"time"
+
+	"github.com/rmic-code/aegisID/aegisID/internal/pki"
 )
 
 func TestNewWindowsCNGKeyProvider(t *testing.T) {
@@ -381,5 +384,61 @@ func TestWindowsCNG_TPM_ExportPublicKey(t *testing.T) {
 
 	if !publicKey.Curve.IsOnCurve(publicKey.X, publicKey.Y) {
 		t.Fatal("public key is not on P-384 curve")
+	}
+}
+
+func TestWindowsCNGKeyProvider_GenerateAndGetSigner(t *testing.T) {
+	provider, err := NewWindowsCNGKeyProvider(Config{
+		Provider: ProviderTPM,
+	})
+	if err != nil {
+		t.Skipf("TPM provider unavailable: %v", err)
+	}
+
+	label := fmt.Sprintf(
+		"AegisID-TPM-Test-%d",
+		time.Now().UnixNano(),
+	)
+
+	// Cleanup wird zuerst registriert.
+	t.Cleanup(func() {
+		if err := provider.Close(); err != nil {
+			t.Errorf("failed to close provider: %v", err)
+		}
+
+		cleanupProvider, err := NewWindowsCNGKeyProvider(Config{
+			Provider: ProviderTPM,
+		})
+		if err != nil {
+			t.Errorf("failed to open cleanup provider: %v", err)
+			return
+		}
+		defer cleanupProvider.Close()
+
+		if err := cleanupProvider.DeleteKey(label); err != nil {
+			t.Errorf("failed to delete test key: %v", err)
+		}
+	})
+
+	// Schlüssel erzeugen.
+	created, err := provider.GenerateKey(
+		label,
+		pki.ECDSAP384,
+	)
+	if err != nil {
+		t.Fatalf("GenerateKey failed: %v", err)
+	}
+
+	// Vorhandenen Schlüssel erneut öffnen.
+	loaded, err := provider.GetSigner(label)
+	if err != nil {
+		t.Fatalf("GetSigner failed: %v", err)
+	}
+
+	createdPublic := created.Public().(*ecdsa.PublicKey)
+	loadedPublic := loaded.Public().(*ecdsa.PublicKey)
+
+	if !createdPublic.Equal(loadedPublic) {
+		t.Fatal("expected identical public keys")
 	}
 }

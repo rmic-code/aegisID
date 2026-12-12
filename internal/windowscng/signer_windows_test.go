@@ -40,18 +40,6 @@ func TestWindowsCNGSigner_Sign(t *testing.T) {
 		}
 	})
 
-	t.Cleanup(func() {
-		if keyHandle != 0 {
-			status, _, _ := procFreeObject.Call(keyHandle)
-			if status != 0 {
-				t.Errorf(
-					"failed to free key handle: 0x%08X",
-					uint32(status),
-				)
-			}
-		}
-	})
-
 	// WindowsCNGSigner erstellen.
 	signer, err := provider.NewSigner(keyHandle)
 	if err != nil {
@@ -118,18 +106,6 @@ func TestWindowsCNGSigner_InvalidDigest(t *testing.T) {
 	t.Cleanup(func() {
 		if err := provider.DeleteKey(label); err != nil {
 			t.Errorf("failed to delete TPM test key: %v", err)
-		}
-	})
-
-	t.Cleanup(func() {
-		if keyHandle != 0 {
-			status, _, _ := procFreeObject.Call(keyHandle)
-			if status != 0 {
-				t.Errorf(
-					"failed to free key handle: 0x%08X",
-					uint32(status),
-				)
-			}
 		}
 	})
 

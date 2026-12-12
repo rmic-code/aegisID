@@ -18,6 +18,7 @@ var procSignHash = ncryptDLL.NewProc("NCryptSignHash")
 type WindowsCNGSigner struct {
 	keyHandle uintptr
 	publicKey *ecdsa.PublicKey
+	provider  *WindowsCNGKeyProvider
 }
 
 var _ crypto.Signer = (*WindowsCNGSigner)(nil)
@@ -25,16 +26,28 @@ var _ crypto.Signer = (*WindowsCNGSigner)(nil)
 func (p *WindowsCNGKeyProvider) NewSigner(
 	keyHandle uintptr,
 ) (*WindowsCNGSigner, error) {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	if p.handle == 0 {
+		return nil, errors.New("CNG provider is closed")
+	}
+
+	if keyHandle == 0 {
+		return nil, errors.New("invalid CNG key handle")
+	}
 
 	publicKey, err := p.ExportPublicKey(keyHandle)
 	if err != nil {
 		return nil, err
 	}
 
-	return &WindowsCNGSigner{
+	signer := &WindowsCNGSigner{
 		keyHandle: keyHandle,
 		publicKey: publicKey,
-	}, nil
+		provider:  p,
+	}
+	p.signers[signer] = struct{}{}
+	return signer, nil
 }
 
 func (s *WindowsCNGSigner) Public() crypto.PublicKey {
@@ -49,6 +62,11 @@ func (s *WindowsCNGSigner) Sign(
 	opts crypto.SignerOpts,
 ) ([]byte, error) {
 
+	if s == nil || s.provider == nil {
+		return nil, errors.New("invalid CNG signer")
+	}
+	s.provider.mu.Lock()
+	defer s.provider.mu.Unlock()
 	if s == nil || s.keyHandle == 0 {
 		return nil, errors.New("invalid CNG key handle")
 	}

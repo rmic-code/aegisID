@@ -1,6 +1,7 @@
 package windowscng
 
 import (
+	"crypto"
 	"crypto/ecdsa"
 	"crypto/elliptic"
 	"encoding/binary"
@@ -10,6 +11,8 @@ import (
 	"sync"
 	"syscall"
 	"unsafe"
+
+	"github.com/rmic-code/aegisID/aegisID/internal/pki"
 )
 
 var (
@@ -51,9 +54,12 @@ var (
 // WindowsCNGKeyProvider verwaltet die Verbindung zu einem
 // Windows Key Storage Provider.
 type WindowsCNGKeyProvider struct {
-	handle uintptr
-	mu     sync.Mutex
+	handle  uintptr
+	mu      sync.Mutex
+	signers map[*WindowsCNGSigner]struct{}
 }
+
+var _ pki.KeyProvider = (*WindowsCNGKeyProvider)(nil)
 
 // NewWindowsCNGKeyProvider öffnet den konfigurierten
 // Windows Key Storage Provider.
@@ -89,7 +95,8 @@ func NewWindowsCNGKeyProvider(
 	}
 
 	return &WindowsCNGKeyProvider{
-		handle: handle,
+		handle:  handle,
+		signers: make(map[*WindowsCNGSigner]struct{}),
 	}, nil
 }
 
@@ -102,21 +109,33 @@ func (p *WindowsCNGKeyProvider) Close() error {
 	p.mu.Lock()
 	defer p.mu.Unlock()
 
-	if p.handle == 0 {
-		return nil
+	var errs []error
+	for signer := range p.signers {
+		if signer.keyHandle == 0 {
+			continue
+		}
+		status, _, _ := procFreeObject.Call(signer.keyHandle)
+		if status != 0 {
+			errs = append(errs, fmt.Errorf("NCryptFreeObject failed for signer: 0x%08X", uint32(status)))
+		}
+		signer.keyHandle = 0
+		delete(p.signers, signer)
 	}
 
-	status, _, _ := procFreeObject.Call(p.handle)
-
-	if status != 0 {
-		return fmt.Errorf(
-			"NCryptFreeObject failed: 0x%08X",
-			uint32(status),
-		)
+	if len(errs) > 0 {
+		return errors.Join(errs...)
 	}
 
-	p.handle = 0
-
+	if p.handle != 0 {
+		status, _, _ := procFreeObject.Call(p.handle)
+		if status != 0 {
+			return fmt.Errorf(
+				"failed to close CNG provider: 0x%08X",
+				uint32(status),
+			)
+		}
+		p.handle = 0
+	}
 	return nil
 }
 
@@ -415,6 +434,55 @@ func (p *WindowsCNGKeyProvider) ExportPublicKey(
 		return nil, errors.New("NCryptExport key failed")
 	}
 	return parseECDSAP384PublicKey(blob)
+}
+
+func (p *WindowsCNGKeyProvider) GenerateKey(
+	label string,
+	algorithm pki.KeyAlgorithm,
+) (crypto.Signer, error) {
+	if algorithm != pki.ECDSAP384 {
+		return nil, pki.ErrUnsupportedKeyAlgorithm
+	}
+	if label == "" {
+		return nil, pki.ErrInvalidKeyLabel
+	}
+	keyHandle, err := p.CreatePersistedKey(label)
+	if err != nil {
+		return nil, err
+	}
+	signer, err := p.NewSigner(keyHandle)
+	if err != nil {
+		procFreeObject.Call(keyHandle)
+		return nil, fmt.Errorf(
+			"failed to initialize CNG signer: %w",
+			err,
+		)
+	}
+
+	return signer, nil
+}
+
+func (p *WindowsCNGKeyProvider) GetSigner(
+	label string,
+) (crypto.Signer, error) {
+	if label == "" {
+		return nil, pki.ErrInvalidKeyLabel
+	}
+
+	keyHandle, err := p.OpenKey(label)
+	if err != nil {
+		return nil, err
+	}
+	signer, err := p.NewSigner(keyHandle)
+
+	if err != nil {
+		procFreeObject.Call(keyHandle)
+		return nil, fmt.Errorf(
+			"failed to initialize existing CNG signer: %w",
+			err,
+		)
+	}
+	return signer, nil
 }
 
 func parseECDSAP384PublicKey(
