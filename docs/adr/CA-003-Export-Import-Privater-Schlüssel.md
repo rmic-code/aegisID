@@ -169,6 +169,8 @@ Die Implementierung verwendet insbesondere folgende Funktionen:
 - `NCryptGetProperty`
 - `NCryptSignHash`
 - `NCryptFreeObject`
+- `NCryptExportKey`
+- `NCryptDeleteKey`
 
 Die konkrete Schlüsselverwaltung wird durch einen konfigurierbaren Key Storage Provider bereitgestellt.
 
@@ -238,7 +240,13 @@ Die Anwendung erhält insbesondere:
 - Kryptographische Signaturen
 - Statusinformationen
 
-Die Verwendung des Signers muss mit der X.509-Zertifikatserzeugung der Go-Standardbibliothek kompatibel sein.
+Die Verwendung des Signers muss mit der X.509-Zertifikatserzeugung der Go-Standardbibliothek kompatibel sein. 
+
+Der WindowsCNGSigner implementiert hierfür das Go-Interface crypto.Signer.
+Für die erste Implementierung wird ECDSA P-384 mit SHA-384 gemäß CA-001 verwendet.
+Die von Windows CNG erzeugten ECDSA-Signaturen werden von der Darstellung r || s in das ASN.1-DER-Format konvertiert.
+Die korrekte Signaturerzeugung wurde durch Integrationstests mit dem Microsoft Platform Crypto Provider und anschließender kryptographischer Verifikation nachgewiesen.
+
 
 #### Export und Import
 
@@ -288,6 +296,33 @@ Für die Entwicklung werden zunächst zwei Implementierungen verwendet:
 - Zusätzliche Integrationstests mit dem Microsoft Platform Crypto Provider bei verfügbarer TPM-Hardware
 
 Die Root CA verwendet für beide Implementierungen dasselbe `KeyProvider`-Interface.
+
+---
+
+### Implementierungsstand und Verifikation
+
+Die Windows-CNG-Integration wurde für die erste Entwicklungsphase umgesetzt.
+
+Folgende Funktionen wurden implementiert und erfolgreich getestet:
+
+- Öffnen und Schließen der Windows Key Storage Provider
+- Erzeugung persistenter ECDSA-P384-Schlüssel
+- Erneutes Öffnen vorhandener Schlüssel
+- Auslesen und Validieren öffentlicher ECDSA-P384-Schlüssel
+- Auslesen der Exportrichtlinie privater Schlüssel
+- Prüfung der Nicht-Exportierbarkeit durch einen negativen Exporttest
+- Erzeugung kryptographischer Signaturen über `NCryptSignHash`
+- Konvertierung der ECDSA-Signaturen nach ASN.1-DER
+- Kryptographische Verifikation der erzeugten Signaturen
+- Kontrollierte Löschung persistenter Testschlüssel
+
+Die Integrationstests wurden sowohl mit dem Microsoft Software Key Storage Provider als auch mit dem Microsoft Platform Crypto Provider durchgeführt.
+
+Die Prüfung der Exportrichtlinie und der negative Exporttest bestätigen das Verhalten der verwendeten Windows-CNG-Schnittstelle. Eine unabhängige kryptographische TPM-Attestierung wurde nicht durchgeführt.
+
+Die vollständige Integration des WindowsCNGKeyProvider in die Root CA steht noch aus.
+
+Die Implementierung dient derzeit ausschließlich als Referenzprojekt.
 
 ---
 
