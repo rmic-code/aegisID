@@ -1,12 +1,10 @@
 package windowscng
 
 import (
-	"errors"
 	"fmt"
-	"syscall"
+
 	"testing"
 	"time"
-	"unsafe"
 )
 
 func TestNewWindowsCNGKeyProvider(t *testing.T) {
@@ -321,4 +319,3 @@ func TestWindowsCNG_TPM_PrivateKeyNotExportable(t *testing.T) {
 		t.Fatal("private key export request was unexpectedly accepted")
 	}
 }
-
